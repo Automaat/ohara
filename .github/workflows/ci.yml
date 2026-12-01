@@ -318,7 +318,7 @@ jobs:
           exit-code: '1'
           trivyignores: .trivyignore.yaml
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          version: v0.76.2
+          version: v0.77.0
 
       # Rebuilds the scanned image from the builder's cache to push it with
       # its attestations, which an image loaded into Docker cannot carry.

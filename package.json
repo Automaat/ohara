@@ -24,7 +24,7 @@
 		"@playwright/test": "1.65.2",
 		"@smykla-skalski/sui": "0.3.1",
 		"@sveltejs/adapter-static": "4.0.1",
-		"@sveltejs/kit": "3.5.0",
+		"@sveltejs/kit": "3.5.2",
 		"@sveltejs/vite-plugin-svelte": "7.3.3",
 		"@types/node": "26.6.11",
 		"@vitest/coverage-v8": "^5.0.0",
@@ -36,7 +36,7 @@
 		"svelte": "5.60.2",
 		"svelte-check": "4.7.9",
 		"typescript": "6.0.3",
-		"vite": "8.4.1",
+		"vite": "8.4.2",
 		"vitest": "^5.0.0",
 		"zxing-wasm": "3.1.8"
 	}

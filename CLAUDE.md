@@ -118,6 +118,9 @@ Detailed behavior lives in `docs/`; read a file before changing its area:
   clears them. Sold copies count in no owned total or `spent_cents`, and the
   valuation and deal hunter never read them. `GET /api/collection` lists
   them without a status, for the page that filters in the browser.
+- A book edition's format is `audiobook`, `ebook` or none for print; only
+  print takes a binding. The valuation and the deal hunter skip ebooks,
+  which cannot be resold.
 - Goroutines started outside a request handler, where the router's recoverer
   does not reach, call third-party code through `recovery.Call`: a lookup
   provider's `Fetch` and `Parse`, a movie name source, a deal or valuation

@@ -182,8 +182,8 @@ func (s *Store) RefreshMarkets(ctx context.Context, wants []Want) error {
 }
 
 // Wants returns every wishlist copy with its edition and title, oldest
-// first, excluding TV seasons, and the market price of its title and
-// format when it has a market percent.
+// first, excluding TV seasons and ebooks, which no shop resells, and the
+// market price of its title and format when it has a market percent.
 func (s *Store) Wants(ctx context.Context) ([]Want, error) {
 	return s.wants(ctx, false)
 }
@@ -199,7 +199,8 @@ func (s *Store) wants(ctx context.Context, includeTV bool) ([]Want, error) {
 			e.packaging, e.pl_voiceover, e.pl_subtitles, e.binding, e.discogs_release_id
 		FROM copy c JOIN edition e ON e.id = c.edition_id JOIN title t ON t.id = e.title_id
 		`+marketJoin("e", 1)+`
-		WHERE c.status = 'wishlist' AND ($4 OR t.kind <> 'tv') ORDER BY c.id`, markets.titles, markets.formats, markets.cents, includeTV)
+		WHERE c.status = 'wishlist' AND ($4 OR t.kind <> 'tv') AND e.format IS DISTINCT FROM 'ebook'
+		ORDER BY c.id`, markets.titles, markets.formats, markets.cents, includeTV)
 	if err != nil {
 		return nil, fmt.Errorf("wants: %w", err)
 	}
@@ -1504,7 +1505,7 @@ func (s *Store) SearchedWishCount(ctx context.Context, includeTV bool) (int, err
 	var n int
 	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM copy c JOIN edition e ON e.id = c.edition_id
 		JOIN title t ON t.id = e.title_id
-		WHERE c.status = 'wishlist' AND ($1 OR t.kind <> 'tv')`, includeTV).Scan(&n); err != nil {
+		WHERE c.status = 'wishlist' AND ($1 OR t.kind <> 'tv') AND e.format IS DISTINCT FROM 'ebook'`, includeTV).Scan(&n); err != nil {
 		return 0, fmt.Errorf("searched wish count: %w", err)
 	}
 	return n, nil

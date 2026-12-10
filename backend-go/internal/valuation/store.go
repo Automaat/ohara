@@ -42,13 +42,13 @@ type Holding struct {
 }
 
 // Holdings returns every edition the collection owns, oldest first, but
-// those of TV series, which no source is asked to price.
+// those of TV series and ebooks, which no source is asked to price.
 func (s *Store) Holdings(ctx context.Context) ([]Holding, error) {
 	rows, err := s.pool.Query(ctx, `SELECT e.id, t.id, t.kind, t.name, t.original_title,
 			t.polish_title, t.authors, e.format, e.barcode, e.discogs_release_id
 		FROM edition e JOIN title t ON t.id = e.title_id
 		WHERE EXISTS (SELECT 1 FROM copy c WHERE c.edition_id = e.id AND c.status = 'owned')
-		  AND t.kind <> 'tv'
+		  AND t.kind <> 'tv' AND e.format IS DISTINCT FROM 'ebook'
 		ORDER BY e.id`)
 	if err != nil {
 		return nil, fmt.Errorf("holdings: %w", err)

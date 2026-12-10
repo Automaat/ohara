@@ -7,9 +7,9 @@ export type MovieFormat = 'dvd' | 'bluray' | 'uhd';
 
 export type MusicFormat = 'cd' | 'vinyl' | 'cassette';
 
-export type BookFormat = 'audiobook';
+export type BookFormat = 'audiobook' | 'ebook';
 
-export type Format = 'dvd' | 'bluray' | 'uhd' | 'cd' | 'vinyl' | 'cassette' | 'audiobook';
+export type Format = 'dvd' | 'bluray' | 'uhd' | 'cd' | 'vinyl' | 'cassette' | 'audiobook' | 'ebook';
 
 export type Binding = 'hardcover' | 'paperback' | 'other';
 

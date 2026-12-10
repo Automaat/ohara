@@ -10,7 +10,9 @@
 	import { tick } from 'svelte';
 	import {
 		acquiredLabels,
+		bookFormat,
 		bookFormatLabels,
+		isBookFormat,
 		conditionLabels,
 		formatOptions as formatOptionsFor,
 		kindLabels,
@@ -18,6 +20,7 @@
 		packagingLabels,
 		screenKind,
 		type Binding,
+		type BookFormat,
 		type FormIssue,
 		type Packaging
 	} from '#lib/collection.js';
@@ -54,13 +57,13 @@
 		paperback: 'Miękka',
 		other: 'Inna'
 	};
-	// A book's medium is one choice: a binding for print, or an audiobook, which has none.
+	// A book's medium is one choice: a binding for print, or an audiobook or ebook, which have none.
 	const bookMediumOptions = [...options(bindingShort), ...options(bookFormatLabels)];
-	type BookMedium = Binding | 'audiobook' | '';
-	const bookMedium = () => (form.format === 'audiobook' ? 'audiobook' : form.binding);
+	type BookMedium = Binding | BookFormat | '';
+	const bookMedium = (): BookMedium => bookFormat(form.format) ?? form.binding;
 	function setBookMedium(medium: BookMedium) {
-		form.format = medium === 'audiobook' ? 'audiobook' : '';
-		form.binding = medium === 'audiobook' ? '' : medium;
+		form.format = isBookFormat(medium) ? medium : '';
+		form.binding = isBookFormat(medium) ? '' : medium;
 	}
 	const packagingOptions = options(packagingLabels);
 	const acquiredOptions = options(acquiredLabels);

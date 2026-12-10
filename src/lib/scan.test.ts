@@ -605,6 +605,14 @@ describe('scan payloads', () => {
 		});
 	});
 
+	it('keeps an ebook chosen in the quick confirm without a binding', () => {
+		const chosen = form({ kind: 'book', name: 'Lalka', format: 'ebook', binding: 'hardcover' });
+		expect(scanEditionPayload(chosen, book, '9788324000016', 1)).toMatchObject({
+			ok: true,
+			value: { format: 'ebook', binding: null }
+		});
+	});
+
 	it('keeps an audiobook picked in the quick confirm', () => {
 		const audiobook: Candidate = {
 			...book,

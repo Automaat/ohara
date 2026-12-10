@@ -12,6 +12,7 @@
 	import { request } from '#lib/api.js';
 	import {
 		bindingLabels,
+		bookFormat,
 		bookFormatLabels,
 		displayName,
 		kindLabels,
@@ -206,7 +207,7 @@
 				/>
 			{/snippet}
 		</Field>
-		{#if form.format !== 'audiobook'}
+		{#if !bookFormat(form.format)}
 			<Field label="Oprawa" error={errorFor('binding')}>
 				{#snippet control(c)}
 					<Select

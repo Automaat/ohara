@@ -100,21 +100,29 @@ export const musicFormatLabels: Record<MusicFormat, string> = {
 	vinyl: 'Winyl',
 	cassette: 'Kaseta'
 };
-export const bookFormatLabels: Record<BookFormat, string> = { audiobook: 'Audiobook' };
+export const bookFormatLabels: Record<BookFormat, string> = {
+	audiobook: 'Audiobook',
+	ebook: 'E-book'
+};
 export const formatLabels: Record<Format, string> = {
 	...movieFormatLabels,
 	...musicFormatLabels,
 	...bookFormatLabels
 };
 
-/** A book edition's format: audiobook, or none for print, which alone takes a binding. */
+/** Whether value is a book edition's format, which takes no binding. */
+export function isBookFormat(value: string | null | undefined): value is BookFormat {
+	return value != null && Object.hasOwn(bookFormatLabels, value);
+}
+
+/** A book edition's format: audiobook, ebook, or none for print, which alone takes a binding. */
 export function bookFormat(format: Format | '' | null | undefined): BookFormat | null {
-	return format === 'audiobook' ? format : null;
+	return isBookFormat(format) ? format : null;
 }
 
 /**
  * The formats a title of kind must take one of, as select options; a book takes none, as print
- * has no format and an audiobook is optional (bookFormat).
+ * has no format and an audiobook or ebook is optional (bookFormat).
  */
 export function formatOptions(kind: Kind): { value: Format; label: string }[] {
 	if (screenKind(kind)) return options(movieFormatLabels);
@@ -918,7 +926,7 @@ export function editionPayload(
 	if ((movie || music) && !formatFits(kind, f.format)) {
 		return { ok: false, issue: { field: 'format', message: 'Wybierz nośnik.' } };
 	}
-	const audiobook = book ? bookFormat(f.format) : null;
+	const bookMedium = book ? bookFormat(f.format) : null;
 	const discogs = music
 		? parseOptInt(f.discogs_release_id, 'discogs_release_id', 'Identyfikator Discogs to liczba.')
 		: ({ ok: true, value: null } as const);
@@ -943,11 +951,11 @@ export function editionPayload(
 			label: f.label.trim(),
 			publisher: f.publisher.trim(),
 			year: year.value,
-			format: (movie || music) && f.format ? f.format : audiobook,
+			format: (movie || music) && f.format ? f.format : bookMedium,
 			pl_subtitles: movie ? f.pl_subtitles : 'unknown',
 			pl_voiceover: movie ? f.pl_voiceover : 'unknown',
 			packaging: movie ? f.packaging : [],
-			binding: book && !audiobook && f.binding ? f.binding : null,
+			binding: book && !bookMedium && f.binding ? f.binding : null,
 			discogs_release_id: discogs.value,
 			...editionDetails(discs.value, run.value, music && f.format === 'vinyl' ? f.color : ''),
 			cover_url: f.cover_url.trim(),

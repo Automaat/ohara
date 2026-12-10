@@ -13,7 +13,9 @@ Moved from `CLAUDE.md`, whose conventions still apply.
 - Valuation reuses the deal matcher, store and the OLX source for owned
   editions, and quotes owned books (ISBN barcodes) at SkupSzop. TV seasons
   and ebook editions (format `ebook`, which no one buys back or resells)
-  are never asked about: Wartość lists their copies without a range.
+  are never asked about: Wartość lists their copies without a range. An
+  ebook has no price and no used market, not even from prices stored
+  while its edition was print.
   A copy's range comes from prices last seen within the window: floor =
   its edition's latest SkupSzop offer (0 when the shop does not buy it);
   mid = median of OLX prices not marked new, outliers beyond 1.5 IQR

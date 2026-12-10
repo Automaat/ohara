@@ -169,6 +169,19 @@ describe('valueByFormat', () => {
 		]);
 	});
 
+	it('puts ebooks in a group apart from print books and audiobooks', () => {
+		const groups = valueByFormat([
+			copy({ kind: 'book', format: null, mid: olx(500) }),
+			copy({ kind: 'book', format: 'audiobook', mid: olx(1500) }),
+			copy({ kind: 'book', format: 'ebook', mid: null })
+		]);
+		expect(groups.map((g) => [g.key, g.label, g.copies])).toEqual([
+			['audiobook', 'Audiobooki', 1],
+			['book', 'Książki', 1],
+			['ebook', 'E-booki', 1]
+		]);
+	});
+
 	it('puts a movie without a format apart from books', () => {
 		const groups = valueByFormat([copy({ format: null, mid: olx(100) })]);
 		expect(groups.map((g) => [g.key, g.label])).toEqual([['none', 'Bez nośnika']]);

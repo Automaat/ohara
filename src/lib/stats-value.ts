@@ -44,6 +44,7 @@ export const formatGroupLabels: Record<Format | 'book' | 'none', string> = {
 	uhd: '4K UHD',
 	book: 'Książki',
 	audiobook: 'Audiobooki',
+	ebook: 'E-booki',
 	cd: 'CD',
 	vinyl: 'Winyl',
 	cassette: 'Kaseta',
@@ -57,6 +58,7 @@ const formatOrder: (Format | 'book' | 'none')[] = [
 	'uhd',
 	'book',
 	'audiobook',
+	'ebook',
 	'cd',
 	'vinyl',
 	'cassette',
@@ -111,7 +113,7 @@ export function valueByKind(copies: readonly ValueItem[]): ValueGroup[] {
 
 /**
  * The valued copies per format, the most valuable first, print books (which have no format) as
- * one group and audiobooks as another; formats without copies are left out.
+ * one group and audiobooks and ebooks as two others; formats without copies are left out.
  */
 export function valueByFormat(copies: readonly ValueItem[]): ValueGroup[] {
 	return groupBy(copies, formatOrder, formatGroupLabels, (c) =>

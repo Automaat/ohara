@@ -76,14 +76,17 @@ Moved from `CLAUDE.md`, whose conventions still apply.
   only when Discogs finds nothing or fails, with covers from the Cover Art
   Archive. Every release becomes a candidate: one barcode often names
   several pressings, so the user picks the edition.
-- An audiobook stays kind `book`, its authors as authors: a book edition
-  takes format `audiobook` or none for print, and only print takes a
-  binding (a film or music format on a book, or a binding on an audiobook,
-  answers 422). BN sets it from a record whose `kind` is "audiobook"; a
-  merged candidate drops any binding another catalog named. The book
-  edition form's "Nośnik" ("Druk" or "Audiobook") hides "Oprawa" for an
-  audiobook, the quick confirm offers it beside the bindings, and the
-  shelf, the edition summary and Kolekcja's "Nośnik" filter name it.
+- An audiobook or ebook stays kind `book`, its authors as authors: a book
+  edition takes format `audiobook`, `ebook` or none for print, and only
+  print takes a binding (a film or music format on a book, or a binding on
+  an audiobook or ebook, answers 422). BN sets `audiobook` from a record
+  whose `kind` is "audiobook"; a merged candidate drops any binding another
+  catalog named. No catalog sets `ebook`: the user picks it, and its
+  barcode, an e-ISBN or none, stays optional. The book edition form's
+  "Nośnik" ("Druk", "Audiobook" or "E-book") hides "Oprawa" for an
+  audiobook or ebook, the quick confirm offers both beside the bindings,
+  and the shelf, the edition summary, the CSV export and Kolekcja's
+  "Nośnik" filter name them.
 - BN fills a book's `series_name` from the first MARC 800 `$t` (an
   author's series) and `series_number` from the first whole number in its
   `$v` ("t. 2" and "2a" give 2, in any script's decimal digits; no digits

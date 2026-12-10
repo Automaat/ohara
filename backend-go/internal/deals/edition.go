@@ -118,9 +118,11 @@ func editionNamed(w *Want, details []string) bool {
 }
 
 // listingFitsKind keeps old film matches off TV wishes and rechecks the season
-// and format after a wish changes.
+// and format after a wish changes. No listing fits an ebook wish, which the
+// hunter never searches, so a print wish edited to an ebook drops its matches.
 func listingFitsKind(w string) string {
-	return `NOT EXISTS (SELECT FROM edition he JOIN title ht ON ht.id = he.title_id
+	return `NOT EXISTS (SELECT FROM edition ee WHERE ee.id = ` + w + `.edition_id AND ee.format = 'ebook')
+		AND NOT EXISTS (SELECT FROM edition he JOIN title ht ON ht.id = he.title_id
 		WHERE he.id = ` + w + `.edition_id AND ht.kind = 'tv'
 			AND NOT coalesce(o.source = '` + blueDVDSource + `'
 				AND ` + wishOfListingTitle(w) + `

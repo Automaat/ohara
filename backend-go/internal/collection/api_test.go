@@ -690,6 +690,38 @@ func TestEditionDetailRules(t *testing.T) {
 	}
 }
 
+func TestBookEbookFormat(t *testing.T) {
+	a := newAPI(t)
+	book := a.title("book", "Katedra")
+	movie := a.title("movie", "Katedra")
+	album := a.title("music", "Katedra")
+
+	a.fails(http.MethodPost, "/api/editions", obj{"title_id": book, "format": "ebook", "binding": "paperback"},
+		http.StatusUnprocessableEntity, "binding")
+	a.fails(http.MethodPost, "/api/editions", obj{"title_id": movie, "format": "ebook"}, http.StatusUnprocessableEntity, "format")
+	a.fails(http.MethodPost, "/api/editions", obj{"title_id": album, "format": "ebook"}, http.StatusUnprocessableEntity, "format")
+
+	var ebook collection.Edition
+	a.mustDo(http.MethodPost, "/api/editions", obj{"title_id": book, "format": "ebook"}, &ebook, http.StatusCreated)
+	if deref(ebook.Format) != "ebook" || ebook.Binding != nil || ebook.Barcode != nil {
+		t.Fatalf("ebook edition = %+v", ebook)
+	}
+	var isbn collection.Edition
+	a.mustDo(http.MethodPost, "/api/editions", obj{"title_id": book, "barcode": "9788308073216", "format": "ebook"}, &isbn, http.StatusCreated)
+	if deref(isbn.Format) != "ebook" || deref(isbn.Barcode) != "9788308073216" {
+		t.Fatalf("ebook edition with an e-ISBN = %+v", isbn)
+	}
+	a.fails(http.MethodPut, fmt.Sprintf("/api/editions/%d", ebook.ID), obj{"title_id": book, "format": "ebook", "binding": "hardcover"},
+		http.StatusUnprocessableEntity, "binding")
+
+	a.copyOf(obj{"edition_id": ebook.ID, "status": "owned", "price_cents": 2900})
+	var view collection.CollectionView
+	a.mustDo(http.MethodGet, "/api/collection?format=ebook", nil, &view, http.StatusOK)
+	if len(view.Items) != 1 || view.Items[0].EditionID != ebook.ID || deref(view.Items[0].Format) != "ebook" {
+		t.Fatalf("ebook view = %+v", view.Items)
+	}
+}
+
 func TestBookAudiobookFormat(t *testing.T) {
 	a := newAPI(t)
 	book := a.title("book", "Ostatnie życzenie")

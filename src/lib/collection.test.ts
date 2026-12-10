@@ -94,13 +94,16 @@ describe('labels', () => {
 			{ value: 'cd', label: 'CD' },
 			{ value: 'vinyl', label: 'Winyl' },
 			{ value: 'cassette', label: 'Kaseta' },
-			{ value: 'audiobook', label: 'Audiobook' }
+			{ value: 'audiobook', label: 'Audiobook' },
+			{ value: 'ebook', label: 'E-book' }
 		]);
 	});
 
-	it('takes an audiobook as the only book format', () => {
+	it('takes an audiobook and an ebook as the book formats', () => {
 		expect(formatLabels.audiobook).toBe('Audiobook');
+		expect(formatLabels.ebook).toBe('E-book');
 		expect(bookFormat('audiobook')).toBe('audiobook');
+		expect(bookFormat('ebook')).toBe('ebook');
 		expect(bookFormat('')).toBeNull();
 		expect(bookFormat(null)).toBeNull();
 		expect(bookFormat('cd')).toBeNull();
@@ -763,6 +766,23 @@ describe('edition form', () => {
 		});
 		const film = editionPayload({ ...form, format: 'dvd' }, 2, 'book');
 		expect(film.ok && film.value).toMatchObject({ format: null, binding: 'hardcover' });
+		const movie = editionPayload(form, 1, 'movie');
+		expect(!movie.ok && movie.issue.field).toBe('format');
+	});
+
+	it('keeps an ebook format on a book edition, drops its binding and keeps no barcode', () => {
+		const form = {
+			...editionToForm(edition),
+			barcode: '',
+			format: 'ebook' as const,
+			binding: 'paperback' as const
+		};
+		const parsed = editionPayload(form, 2, 'book');
+		expect(parsed.ok && parsed.value).toMatchObject({
+			barcode: null,
+			format: 'ebook',
+			binding: null
+		});
 		const movie = editionPayload(form, 1, 'movie');
 		expect(!movie.ok && movie.issue.field).toBe('format');
 	});

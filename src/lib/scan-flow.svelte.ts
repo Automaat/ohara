@@ -452,7 +452,7 @@ export class ScanFlow {
 		const f = this.form;
 		const sameKind = next.kind === f.kind;
 		// The pick's medium, or the one chosen before when it names none: a book's binding and its
-		// audiobook format are one choice, so a pick naming either replaces both.
+		// audiobook or ebook format are one choice, so a pick naming either replaces both.
 		const medium = next.format || next.binding ? next : sameKind ? f : null;
 		this.form = {
 			...next,

@@ -40,6 +40,9 @@ const (
 	// FormatAudiobook is a book edition that is a recording, such as an
 	// audiobook on CD; a print book has no format.
 	FormatAudiobook = "audiobook"
+	// FormatEbook is a book edition that is a file. It has no binding and
+	// cannot be resold, so the valuation and the deal hunter skip it.
+	FormatEbook = "ebook"
 
 	maxText    = 500
 	maxNotes   = 10000
@@ -80,7 +83,7 @@ var (
 	kinds        = []string{KindMovie, KindBook, KindMusic, KindTV}
 	movieFormats = []string{"dvd", "bluray", "uhd"}
 	musicFormats = []string{"cd", "vinyl", "cassette"}
-	bookFormats  = []string{FormatAudiobook}
+	bookFormats  = []string{FormatAudiobook, FormatEbook}
 	formats      = slices.Concat(movieFormats, musicFormats, bookFormats)
 	bindings     = []string{"hardcover", "paperback", "other"}
 	triStates    = []string{"yes", "no", "unknown"}
@@ -245,7 +248,7 @@ type Title struct {
 // Music-only: discogs_release_id. Movie, TV and music: disc_count. Vinyl
 // only: color. Every kind: limited_to. Format is required for movies and
 // TV series (dvd, bluray, uhd) and music (cd, vinyl, cassette); a book's
-// is audiobook or absent for print, and only print takes a binding.
+// is audiobook, ebook or absent for print, and only print takes a binding.
 type EditionInput struct {
 	TitleID     int64    `json:"title_id"`
 	Barcode     *string  `json:"barcode"`

@@ -8,6 +8,9 @@ Moved from `CLAUDE.md`, whose conventions still apply.
 
 ## Backend
 
+- The hunter never searches for an ebook wish (format `ebook`): it is
+  left out of the wants and the searched wish count, and a wish edited to
+  an ebook drops its matched listings and pending alerts.
 - Deal sources implement `deals.Source`. Matching folds every Latin
   letter with a diacritic to its base letter ("Bjork" for "Björk") in
   names, listing titles and phrases; search queries keep the want's

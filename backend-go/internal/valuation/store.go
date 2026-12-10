@@ -42,13 +42,13 @@ type Holding struct {
 }
 
 // Holdings returns every edition the collection owns, oldest first, but
-// those of TV series, which no source is asked to price.
+// those of TV series and ebooks, which no source is asked to price.
 func (s *Store) Holdings(ctx context.Context) ([]Holding, error) {
 	rows, err := s.pool.Query(ctx, `SELECT e.id, t.id, t.kind, t.name, t.original_title,
 			t.polish_title, t.authors, e.format, e.barcode, e.discogs_release_id
 		FROM edition e JOIN title t ON t.id = e.title_id
 		WHERE EXISTS (SELECT 1 FROM copy c WHERE c.edition_id = e.id AND c.status = 'owned')
-		  AND t.kind <> 'tv'
+		  AND t.kind <> 'tv' AND e.format IS DISTINCT FROM 'ebook'
 		ORDER BY e.id`)
 	if err != nil {
 		return nil, fmt.Errorf("holdings: %w", err)
@@ -133,7 +133,8 @@ func (s *Store) Now(ctx context.Context) (time.Time, error) {
 // Floors and Discogs bounds are per edition, so those count only for an
 // owned edition. A Discogs price counts only for the release the edition
 // names now: its external ID is "<release>/<edition>", so a changed or
-// cleared release stops valuing the edition at once.
+// cleared release stops valuing the edition at once. An ebook has no
+// price, not even one stored while it was a print edition.
 func (s *Store) Prices(ctx context.Context, window time.Duration) ([]Price, error) {
 	return prices(ctx, s.pool, window, 0)
 }
@@ -160,6 +161,7 @@ func prices(ctx context.Context, q querier, window time.Duration, titleID int64)
 		FROM price_observation o JOIN edition e ON e.id = o.edition_id JOIN title t ON t.id = e.title_id
 		WHERE o.source = ANY ($1)
 			AND o.last_seen_at > now() - make_interval(secs => $2)
+			AND e.format IS DISTINCT FROM 'ebook'
 			AND (o.edition_id IN (`+ownedEditions+`)
 				OR o.source = ANY ($4) AND coalesce(o.moved_at, o.observed_at) > e.updated_at
 					AND (e.title_id, coalesce(e.format, '')) IN (
@@ -225,7 +227,7 @@ func priceWant(wants map[int64]*deals.Want, p Price, w deals.Want) *deals.Want {
 // unowned one's only when first seen after its last change. Without
 // titleID it values every title and format with a wish; with it, every
 // format of that title, wished, owned or neither. One with no used price
-// is left out.
+// is left out, as is every ebook.
 func (s *Store) Markets(ctx context.Context, window time.Duration, titleID int64) ([]Market, error) {
 	args := []any{pooledSources, window.Seconds()}
 	scope := ` AND (e.title_id, coalesce(e.format, '')) IN (
@@ -242,6 +244,7 @@ func (s *Store) Markets(ctx context.Context, window time.Duration, titleID int64
 		FROM price_observation o JOIN edition e ON e.id = o.edition_id JOIN title t ON t.id = e.title_id
 		WHERE o.source = ANY ($1)
 			AND o.last_seen_at > now() - make_interval(secs => $2)
+			AND e.format IS DISTINCT FROM 'ebook'
 			AND (o.observed_at > e.updated_at
 				OR EXISTS (SELECT 1 FROM copy c WHERE c.edition_id = e.id AND c.status = 'owned'))`+scope,
 		args...)

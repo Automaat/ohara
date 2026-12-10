@@ -21,7 +21,7 @@ var (
 	}
 	formatLabels = map[string]string{
 		"dvd": "DVD", "bluray": "Blu-ray", "uhd": "4K UHD", "cd": "CD", "vinyl": "Winyl", "cassette": "Kaseta",
-		collection.FormatAudiobook: "Audiobook",
+		collection.FormatAudiobook: "Audiobook", collection.FormatEbook: "E-book",
 	}
 	bindingLabels = map[string]string{
 		"hardcover": "Twarda oprawa", "paperback": "Miękka oprawa", "other": "Inna oprawa",

@@ -387,7 +387,8 @@ Moved from `CLAUDE.md`, whose conventions still apply.
   SVG and CSS, each with its data under "Pokaż dane". It also reads
   `GET /api/valuation` and groups its copies (`src/lib/stats-value.ts`):
   "Wartość według rodzaju" and "Wartość według nośnika" (print books,
-  which have no format, as one group and audiobooks as another) give each
+  which have no format, as one group, audiobooks and ebooks as two
+  others) give each
   group's summed used value, price paid
   (with its unpriced copies), copy count and how many copies have no used
   value or a low-confidence one, the most valuable group first; no history,

@@ -25,7 +25,7 @@
 set -euo pipefail
 
 # renovate: datasource=go depName=golang.org/x/vuln
-GOVULNCHECK_VERSION="v1.10.0"
+GOVULNCHECK_VERSION="v1.11.0"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 allowlist="${OHARA_VULN_ALLOWLIST:-$root/.github/vulnerability-allowlist.json}"

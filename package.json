@@ -21,7 +21,7 @@
 	},
 	"devDependencies": {
 		"@fontsource-variable/fraunces": "5.3.1",
-		"@playwright/test": "1.65.2",
+		"@playwright/test": "1.66.0",
 		"@smykla-skalski/sui": "0.3.1",
 		"@sveltejs/adapter-static": "4.0.1",
 		"@sveltejs/kit": "3.5.2",

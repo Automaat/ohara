@@ -128,6 +128,10 @@ func TestDiscogsPricesInPLN(t *testing.T) {
 func TestNBPRates(t *testing.T) {
 	var hits atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasPrefix(r.UserAgent(), "Ohara/") {
+			http.Error(w, "identify the application", http.StatusForbidden)
+			return
+		}
 		hits.Add(1)
 		switch r.URL.Path {
 		case "/api/exchangerates/rates/a/eur/":

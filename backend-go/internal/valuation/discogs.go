@@ -232,9 +232,13 @@ func (n *NBP) fetch(ctx context.Context, code string) (float64, error) {
 	}
 	u := base + "/api/exchangerates/rates/a/" + url.PathEscape(strings.ToLower(code)) + "/?format=json"
 	resp, err := fetch.Do(ctx, n.Client, fetch.Request{
-		Source:  SourceNBP,
-		URL:     u,
-		Header:  http.Header{"Accept": {"application/json"}},
+		Source: SourceNBP,
+		URL:    u,
+		// NBP rejects the default Go client with HTTP 403.
+		Header: http.Header{
+			"Accept":     {"application/json"},
+			"User-Agent": {"Ohara/1.0.0 (+https://github.com/Automaat/ohara)"},
+		},
 		MaxBody: maxRateBody,
 	})
 	if err != nil {

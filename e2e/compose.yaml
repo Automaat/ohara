@@ -60,7 +60,7 @@ services:
     networks: [internal]
 
   proxy:
-    image: alpine/socat:1.8.1.3@sha256:74a779f66fde2edfc94d0a310bf6d5605ebe24e2ef49997a8a78b69494be764d
+    image: alpine/socat:1.8.1.3@sha256:9377a8c05fe81402d2f68885eb417d485c02c1456b9ca6b8b60ce09064252908
     # socat listens with a backlog of 5 by default: a test that seeds 100
     # titles at once overflows it, and each dropped connection waits out
     # TCP's 1 s, 2 s, 4 s… retries, which took seeding past 30 s (#401).
@@ -102,7 +102,7 @@ services:
         condition: service_healthy
 
   proxy-discogs:
-    image: alpine/socat:1.8.1.3@sha256:74a779f66fde2edfc94d0a310bf6d5605ebe24e2ef49997a8a78b69494be764d
+    image: alpine/socat:1.8.1.3@sha256:9377a8c05fe81402d2f68885eb417d485c02c1456b9ca6b8b60ce09064252908
     command: tcp-listen:8000,fork,reuseaddr,backlog=128 tcp-connect:app-discogs:8000
     ports:
       - '127.0.0.1:8101:8000'

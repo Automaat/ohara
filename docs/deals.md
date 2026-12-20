@@ -6,6 +6,34 @@ alerts, dismissals, Telegram, pacing or canaries. Outside-source metrics and
 
 Moved from `CLAUDE.md`, whose conventions still apply.
 
+## Local Allegro scraper
+
+The standalone Playwright command reads the first results page, ordered by
+price. It uses the project's Node and Playwright versions. Run `npm ci`
+and `npx playwright install chromium` once.
+
+```sh
+npm run --silent allegro -- "Pulp Fiction Blu-ray"
+npm run --silent allegro -- --wishlist ohara-2026-12-20.json
+npm run --silent allegro -- --html results.html
+```
+
+The wishlist input is the JSON download from Kolekcja → Eksportuj kolekcję.
+The scraper sends only distinct search phrases for wished physical copies
+and audiobooks to Allegro, five seconds apart. Each successful query prints
+one JSON line with the query and its offers. A failure stops the batch with
+a nonzero exit code. Earlier lines remain usable.
+
+Allegro can refuse Chromium with HTTP 403. To read results offline, save
+the rendered results page in a browser as HTML and pass it to `--html`.
+This mode uses an offline browser context and parses the file without
+executing its scripts. A single query or HTML file prints a JSON array.
+Each item has an offer ID, canonical link, title, price in grosze without
+delivery, and condition (`new`, `used`, or null). Auctions are skipped.
+Grouped products contribute only the offer linked by the visible card.
+Results are candidates and can include other editions. The command does
+not write to the collection, send Telegram alerts or run on a schedule.
+
 ## Backend
 
 - The hunter never searches for an ebook wish (format `ebook`): it is

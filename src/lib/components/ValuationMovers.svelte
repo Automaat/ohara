@@ -14,7 +14,11 @@
 				{#each list as m (m.copy.copy_id)}
 					<li>
 						<a href={`/copies/${m.copy.copy_id}`}>
-							<CollectionCover kind={m.copy.kind} url={m.copy.cover_url} />
+							<CollectionCover
+								kind={m.copy.kind}
+								name={m.copy.kind === 'book' ? m.copy.title_name : undefined}
+								url={m.copy.cover_url}
+							/>
 							<span class="details">
 								<span class="title">{seasonName(m.copy.title_name, m.copy.season)}</span>
 								<span class="meta">{copyMeta(m.copy)}</span>

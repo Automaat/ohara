@@ -140,7 +140,11 @@
 			<ul class="volumes" aria-label="Tomy">
 				{#each d.volumes as v (v.title_id)}
 					<li>
-						<CollectionCover kind={d.kind} url={v.cover_url ?? undefined} />
+						<CollectionCover
+							kind={d.kind}
+							name={d.kind === 'book' ? v.name : undefined}
+							url={v.cover_url ?? undefined}
+						/>
 						<div class="volume">
 							<span class="number">{v.number == null ? 'Bez numeru' : `Tom ${v.number}`}</span>
 							<a href={`/titles/${v.title_id}`}>{displayName({ ...v, original_title: null })}</a>

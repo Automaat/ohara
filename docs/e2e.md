@@ -31,7 +31,9 @@ Moved from `CLAUDE.md`, whose conventions still apply.
   the image (or takes one as its first argument), starts it from
   `e2e/compose.yaml`
   with Postgres, `OHARA_LOOKUP_STUB=true`, `OHARA_MUSICBRAINZ=false` and no
-  provider keys, and removes it afterwards. App and Postgres sit on an
+  provider keys, and removes it afterwards. The app turns off external
+  book cover lookups. A same-origin URL returning a non-image exercises
+  the fallback jacket on the edition and title pages. App and Postgres sit on an
   internal network, so no public provider is reachable; BN and Open
   Library point at the `books` double there (busybox `httpd`), which
   answers every BN search with the recorded one for 9788375780635 and Open

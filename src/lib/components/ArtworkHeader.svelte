@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BookJacket from './BookJacket.svelte';
 	import { BackLink, PageHeader } from '@smykla-skalski/sui';
 	import type { Snippet } from 'svelte';
 
@@ -9,6 +10,7 @@
 		backLabel,
 		cover,
 		coverLabel,
+		book = false,
 		coverAction,
 		facts
 	}: {
@@ -18,6 +20,7 @@
 		backLabel: string;
 		cover?: string;
 		coverLabel: string;
+		book?: boolean;
 		/** Makes the cover a button, marked with a camera badge, that opens a dialog to change it. */
 		coverAction?: { label: string; onclick: () => void };
 		facts?: Snippet;
@@ -45,6 +48,10 @@
 				onerror={() => (failedCover = imageURL)}
 			/>
 		{/key}
+	{:else if book}
+		<span class="jacket">
+			<BookJacket name={title} /><span hidden id={captionID}>Okładka zastępcza</span>
+		</span>
 	{:else}
 		<span class="placeholder" id={captionID}>Brak okładki</span>
 	{/if}
@@ -119,6 +126,10 @@
 		margin: 0;
 		min-inline-size: 0;
 	}
+	.jacket {
+		position: relative;
+	}
+	.jacket,
 	img,
 	.placeholder {
 		display: block;

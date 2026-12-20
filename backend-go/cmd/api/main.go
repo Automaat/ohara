@@ -113,7 +113,8 @@ func run() int {
 	registerPoolMetrics(pool)
 
 	deps := server.Deps{DB: pool}
-	lookupService, err := newLookup(pool, logger)
+	searchers := titleSearchers()
+	lookupService, err := newLookup(pool, logger, searchers["book"])
 	if err != nil {
 		logger.Error("lookup providers", "err", err)
 		return 2
@@ -139,7 +140,6 @@ func run() int {
 	}
 	queue := scanqueue.NewStore(pool)
 	metrics.RegisterScanQueueCollector(queue.Count)
-	searchers := titleSearchers()
 	shares := wishshare.NewHandler(wishshare.NewStore(pool), logger)
 	deps.Share = shares.Public()
 	deps.API = []server.Mounter{
@@ -245,7 +245,7 @@ const musicCacheTTL = 7 * 24 * time.Hour
 // newLookup registers the barcode metadata providers. Registration order is
 // the field priority when book answers are merged: the national library
 // first, then Open Library, then Google Books when a key is set.
-func newLookup(pool *pgxpool.Pool, logger *slog.Logger) (*lookup.Service, error) {
+func newLookup(pool *pgxpool.Pool, logger *slog.Logger, bookSearch lookup.TextSearcher) (*lookup.Service, error) {
 	registry := &lookup.Registry{}
 	client := &http.Client{}
 	providers := []lookup.Provider{
@@ -279,7 +279,23 @@ func newLookup(pool *pgxpool.Pool, logger *slog.Logger) (*lookup.Service, error)
 		}
 	}
 	logger.Info("lookup providers", "providers", strings.Join(registry.Names(), ","))
-	return lookup.NewService(registry, lookup.NewPGCache(pool), logger), nil
+	service := lookup.NewService(registry, lookup.NewPGCache(pool), logger)
+	if envOr("OHARA_BOOK_COVERS", "true") != "true" {
+		return service, nil
+	}
+	covers := &lookup.Registry{}
+	eisbn := books.EISBN{Client: sourceClient, BaseURL: envOr("OHARA_EISBN_URL", "https://e-isbn.pl")}
+	shop := valuation.SkupSzop{Client: sourceClient, BaseURL: envOr("OHARA_VALUATION_SKUPSZOP_URL", valuation.SkupSzopURL)}
+	for _, p := range []books.CoverProvider{
+		{Source: "eisbn", Find: eisbn.Cover, Timeout: 2 * time.Second},
+		{Source: "skupszop_cover", Find: shop.Cover, Timeout: 4 * time.Second},
+	} {
+		if err := covers.Register(p, bookCacheTTL); err != nil {
+			return nil, err
+		}
+		metrics.InitSource(p.Name())
+	}
+	return service.WithBookCovers(covers, bookSearch), nil
 }
 
 // openLibraryURL is where the barcode lookup and the title search ask

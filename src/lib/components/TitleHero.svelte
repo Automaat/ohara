@@ -62,7 +62,7 @@
 	</div>
 	<div class="head">
 		<div class="art">
-			<CollectionCover {kind} url={artwork} large />
+			<CollectionCover {kind} url={artwork} name={kind === 'book' ? title : undefined} large />
 		</div>
 		<div class="text">
 			<p class="overline">{overline}</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BookJacket from './BookJacket.svelte';
 	import type { Kind } from '#lib/collection.js';
 
 	let {
@@ -14,7 +15,7 @@
 		kind: Kind;
 		url?: string;
 		large?: boolean;
-		/** The title written on a cover without artwork; a small cover shows only the kind's icon. */
+		/** A book without artwork uses its title even on small covers. */
 		name?: string;
 		/** A wishlist copy: the cover carries a heart in the accent colour. */
 		wish?: boolean;
@@ -59,6 +60,8 @@
 				onerror={() => (failedURL = thumbnail)}
 			/>
 		{/key}
+	{:else if kind === 'book' && name}
+		<BookJacket {name} />
 	{:else}
 		<svg class="kind" viewBox="0 0 24 24">
 			{#if kind === 'movie'}

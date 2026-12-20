@@ -151,7 +151,13 @@
 						{@const grade = midGrade(row.copy)}
 						<tr>
 							<td class="cover-cell">
-								<CollectionCover kind={row.copy.kind} url={row.copy.cover_url} large eager />
+								<CollectionCover
+									kind={row.copy.kind}
+									name={row.copy.kind === 'book' ? row.copy.title_name : undefined}
+									url={row.copy.cover_url}
+									large
+									eager
+								/>
 							</td>
 							<th scope="row" class="title">
 								{row.title}

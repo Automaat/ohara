@@ -55,6 +55,7 @@ func (s SkupSzop) SellURL() string { return strings.TrimSuffix(s.BaseURL, "/") +
 var (
 	csrfMeta  = regexp.MustCompile(`<meta\s+name="csrf-token"\s+content="([^"]+)"`)
 	cartItem  = regexp.MustCompile(`<div\s+class="buy-cart-item"\s+data-isbn="(\d+)"`)
+	cartImage = regexp.MustCompile(`<img\s+class="image__foto"\s+src="(https://skupszop\.pl/images/items/([0-9]+)/[0-9]+/webp/thumbnail\.webp)"`)
 	cartPrice = regexp.MustCompile(`<div\s+class="price">\s*<span\s+class="value">([^<]*)</span>`)
 	cartTitle = regexp.MustCompile(`<p\s+class="text__heading">([^<]*)</p>`)
 	tags      = regexp.MustCompile(`<[^>]+>`)
@@ -85,58 +86,82 @@ func (s SkupSzop) Quote(ctx context.Context, isbn string) (Quote, error) {
 	return q, err
 }
 
-// quote runs one quote and names its outcome for ObserveSource. A shop
-// message it does not know is a parse error: it may be a reworded refusal.
 func (s SkupSzop) quote(ctx context.Context, isbn string) (Quote, string, error) {
+	cart, status, err := s.cart(ctx, isbn)
+	if err != nil {
+		return Quote{}, status, err
+	}
+	if cart == nil {
+		return Quote{URL: s.SellURL()}, metrics.SourceOK, nil
+	}
+	q, ok := parseCart(cart, isbn)
+	if !ok {
+		return Quote{}, metrics.SourceParseError, fmt.Errorf("skupszop: cart has no offer for %s", isbn)
+	}
+	q.URL = s.SellURL()
+	return q, metrics.SourceOK, nil
+}
+
+// Cover reads the thumbnail from the existing buy-back flow, without placing an order.
+func (s SkupSzop) Cover(ctx context.Context, isbn string) (string, string, error) {
+	cart, status, err := s.cart(ctx, isbn)
+	if err != nil || cart == nil {
+		return "", status, err
+	}
+	row := cartRow(cart, isbn)
+	if row == "" {
+		return "", metrics.SourceParseError, errors.New("skupszop: missing cart item")
+	}
+	image := cartImage.FindStringSubmatch(row)
+	if len(image) != 3 || image[2] != isbn {
+		return "", metrics.SourceOK, nil
+	}
+	return image[1], metrics.SourceOK, nil
+}
+
+func (s SkupSzop) cart(ctx context.Context, isbn string) ([]byte, string, error) {
 	jar, err := cookiejar.New(nil)
 	if err != nil {
-		return Quote{}, metrics.SourceError, err
+		return nil, metrics.SourceError, err
 	}
 	client := &http.Client{Timeout: s.Client.Timeout, Transport: s.Client.Transport, Jar: jar}
 	sell := s.SellURL()
 
 	page, status, err := shopDo(ctx, client, http.MethodGet, sell, nil, "", "text/html")
 	if err != nil {
-		return Quote{}, status, fmt.Errorf("skupszop: sell page: %w", err)
+		return nil, status, fmt.Errorf("skupszop: sell page: %w", err)
 	}
 	m := csrfMeta.FindSubmatch(page)
 	if m == nil {
-		return Quote{}, metrics.SourceParseError, errors.New("skupszop: sell page has no CSRF token")
+		return nil, metrics.SourceParseError, errors.New("skupszop: sell page has no CSRF token")
 	}
 	reply, status, err := shopDo(ctx, client, http.MethodPost, sell,
 		strings.NewReader(url.Values{"isbn": {isbn}}.Encode()), string(m[1]), "application/json")
 	if err != nil {
-		return Quote{}, status, fmt.Errorf("skupszop: add %s: %w", isbn, err)
+		return nil, status, fmt.Errorf("skupszop: add %s: %w", isbn, err)
 	}
 	var added struct {
 		Response *string `json:"response"`
 	}
 	if err := json.Unmarshal(reply, &added); err != nil {
-		return Quote{}, metrics.SourceParseError, fmt.Errorf("skupszop: add %s: decode: %w", isbn, err)
+		return nil, metrics.SourceParseError, fmt.Errorf("skupszop: add %s: decode: %w", isbn, err)
 	}
 	if added.Response != nil {
 		if msg := plainText(*added.Response); msg != "" {
 			if strings.Contains(strings.ToLower(msg), notWanted) {
-				return Quote{URL: sell}, metrics.SourceOK, nil
+				return nil, metrics.SourceOK, nil
 			}
-			return Quote{}, metrics.SourceParseError, fmt.Errorf("skupszop: add %s: %s", isbn, msg)
+			return nil, metrics.SourceParseError, fmt.Errorf("skupszop: add %s: %s", isbn, msg)
 		}
 	}
 	cart, status, err := shopDo(ctx, client, http.MethodGet, sell, nil, "", "text/html")
 	if err != nil {
-		return Quote{}, status, fmt.Errorf("skupszop: cart: %w", err)
+		return nil, status, fmt.Errorf("skupszop: cart: %w", err)
 	}
-	q, ok := parseCart(cart, isbn)
-	if !ok {
-		return Quote{}, metrics.SourceParseError, fmt.Errorf("skupszop: cart has no offer for %s", isbn)
-	}
-	q.URL = sell
-	return q, metrics.SourceOK, nil
+	return cart, metrics.SourceOK, nil
 }
 
-// parseCart finds the offer for isbn in a sell page's cart. A cart row
-// holds its price and title before the next row starts.
-func parseCart(page []byte, isbn string) (Quote, bool) {
+func cartRow(page []byte, isbn string) string {
 	text := string(page)
 	rows := cartItem.FindAllStringSubmatchIndex(text, -1)
 	for i, r := range rows {
@@ -147,22 +172,28 @@ func parseCart(page []byte, isbn string) (Quote, bool) {
 		if i+1 < len(rows) {
 			end = rows[i+1][0]
 		}
-		row := text[r[1]:end]
-		pm := cartPrice.FindStringSubmatch(row)
-		if pm == nil {
-			return Quote{}, false
-		}
-		cents, ok := parsePLN(html.UnescapeString(pm[1]))
-		if !ok {
-			return Quote{}, false
-		}
-		q := Quote{Offered: true, Cents: cents}
-		if tm := cartTitle.FindStringSubmatch(row); tm != nil {
-			q.Title = strings.TrimSpace(html.UnescapeString(tm[1]))
-		}
-		return q, true
+		return text[r[1]:end]
 	}
-	return Quote{}, false
+	return ""
+}
+
+// parseCart finds the offer for isbn in a sell page's cart. A cart row
+// holds its price and title before the next row starts.
+func parseCart(page []byte, isbn string) (Quote, bool) {
+	row := cartRow(page, isbn)
+	pm := cartPrice.FindStringSubmatch(row)
+	if pm == nil {
+		return Quote{}, false
+	}
+	cents, ok := parsePLN(html.UnescapeString(pm[1]))
+	if !ok {
+		return Quote{}, false
+	}
+	q := Quote{Offered: true, Cents: cents}
+	if tm := cartTitle.FindStringSubmatch(row); tm != nil {
+		q.Title = strings.TrimSpace(html.UnescapeString(tm[1]))
+	}
+	return q, true
 }
 
 // shopDo sends one request in the quote's session and returns a 200 body.

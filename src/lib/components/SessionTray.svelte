@@ -24,7 +24,11 @@
 	<span class="covers" aria-hidden="true">
 		{#each covers as add, i (add.id)}
 			<span class="cover" style:z-index={covers.length - i}>
-				<CollectionCover kind={add.kind} url={add.cover} />
+				<CollectionCover
+					kind={add.kind}
+					url={add.cover}
+					name={add.kind === 'book' ? add.name : undefined}
+				/>
 			</span>
 		{/each}
 	</span>

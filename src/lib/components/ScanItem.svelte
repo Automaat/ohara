@@ -354,7 +354,13 @@
 							id={`scan-candidate-${i}`}
 							onclick={() => flow.pick(i)}
 						>
-							<span class="thumb"><CollectionCover kind={c.type} url={c.cover_url} /></span>
+							<span class="thumb">
+								<CollectionCover
+									kind={c.type}
+									url={c.cover_url}
+									name={c.type === 'book' ? c.title.name : undefined}
+								/>
+							</span>
 							<span class="what">
 								<strong>{candidateParts(c).name}</strong>
 								<span>{candidateDetails(c)}</span>

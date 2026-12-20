@@ -671,7 +671,11 @@
 							href={pickEdition ? addCopyHref(`/editions/${e.id}`) : `/editions/${e.id}`}
 						>
 							<div class="edition">
-								<CollectionCover kind={t.kind} url={editionArtwork(e, t)} />
+								<CollectionCover
+									kind={t.kind}
+									name={t.kind === 'book' ? displayName(t) : undefined}
+									url={editionArtwork(e, t)}
+								/>
 								{#if e.copies.length === 0}
 									<p class="muted">Brak egzemplarzy.</p>
 								{:else}

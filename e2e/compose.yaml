@@ -41,6 +41,7 @@ services:
       OHARA_MUSICBRAINZ: 'false'
       OHARA_BN_URL: http://books:8080
       OHARA_OPENLIBRARY_URL: http://books:8080
+      OHARA_BOOK_COVERS: 'false'
     networks: [internal]
     depends_on:
       postgres:

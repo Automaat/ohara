@@ -211,14 +211,16 @@ const lookupBudget = 17 * time.Second
 
 // Service runs a lookup across every registered provider.
 type Service struct {
-	registry *Registry
-	cache    Cache
-	logger   *slog.Logger
-	timeout  time.Duration
-	budget   time.Duration
-	now      func() time.Time
-	rechecks recheckLog
-	failures failureLog
+	registry   *Registry
+	bookCovers *Registry
+	bookSearch TextSearcher
+	cache      Cache
+	logger     *slog.Logger
+	timeout    time.Duration
+	budget     time.Duration
+	now        func() time.Time
+	rechecks   recheckLog
+	failures   failureLog
 }
 
 // NewService wires the registry. A nil cache disables caching.
@@ -500,6 +502,9 @@ func (s *Service) lookup(ctx context.Context, code string, recheck bool) Result 
 		return cmp.Compare(order[a.Provider], order[b.Provider])
 	})
 	res.NeedsConfirmation = needsConfirmation(res.Candidates)
+	if len(res.Candidates) == 1 && s.bookCovers != nil {
+		s.fillBookCover(ctx, &res.Candidates[0], code, recheck, deadline)
+	}
 	return res
 }
 

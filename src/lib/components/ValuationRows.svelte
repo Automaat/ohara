@@ -21,7 +21,11 @@
 	{#each copies as c (c.copy_id)}
 		<li>
 			<a href={`/copies/${c.copy_id}`}>
-				<CollectionCover kind={c.kind} url={c.cover_url} />
+				<CollectionCover
+					kind={c.kind}
+					name={c.kind === 'book' ? c.title_name : undefined}
+					url={c.cover_url}
+				/>
 				<span class="details">
 					<span class="title">
 						{seasonName(c.title_name, c.season)}

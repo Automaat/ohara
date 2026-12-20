@@ -8,6 +8,25 @@ Moved from `CLAUDE.md`, whose conventions still apply.
 
 ## Backend
 
+- When a scan identifies one book without a cover, Ohara tries to fill
+  only its image. For Polish ISBNs (978-83), it first asks the
+  [e-ISBN API](https://e-isbn.pl/IsbnWeb/start/Dokumentacja_API.pdf) for
+  the publisher's front cover (ONIX product identifier 15, resource 01,
+  mode 03). The [service rules](https://e-isbn.pl/IsbnWeb/start/regulamin.html)
+  cover informational use in point 18. Next it checks the thumbnail in
+  the matching row of a fresh SkupSzop buy-back quote. It stores only the
+  URL or a miss for a week. No order is placed or valuation recorded.
+- If an ISBN has no image, Google Books (Open Library without a key)
+  searches by title and author. The first illustrated match with an
+  author in common wins, preferring the title on the record, then its
+  Polish and original names. Editions and publication years may differ.
+  The search results stay cached for a day. The three extra steps have
+  limits of 2, 4 and 2 seconds within the existing 17-second budget.
+  Failures appear in logs and source metrics and leave identification,
+  confirmation and queue behavior unchanged. Set `OHARA_BOOK_COVERS=false`
+  to disable these extra steps. Test doubles use `OHARA_EISBN_URL` and
+  `OHARA_VALUATION_SKUPSZOP_URL`.
+
 - Lookup providers implement `lookup.Provider` (`Fetch` returns raw JSON,
   `Parse` turns raw JSON into candidates) and register in `cmd/api` with a
   cache TTL. Candidate `title`/`edition` fields match the POST bodies of

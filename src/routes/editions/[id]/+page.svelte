@@ -237,6 +237,7 @@
 {:else}
 	{@const d = detail}
 	<ArtworkHeader
+		book={d.title.kind === 'book'}
 		title={displayName(d.title)}
 		description={editionSummary({ ...d, barcode: null })}
 		backHref={`/titles/${d.title_id}`}

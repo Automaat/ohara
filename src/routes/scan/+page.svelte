@@ -455,7 +455,11 @@
 					<ObjectRow href={`/copies/${add.copyID}`}>
 						{#snippet main()}
 							<span class="added">
-								<CollectionCover kind={add.kind} url={add.cover} />
+								<CollectionCover
+									kind={add.kind}
+									url={add.cover}
+									name={add.kind === 'book' ? add.name : undefined}
+								/>
 								<span class="added-text">
 									<span class="added-name">{add.name}</span>
 									{#if add.medium}<span class="metadata">{add.medium}</span>{/if}

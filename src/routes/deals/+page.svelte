@@ -497,7 +497,11 @@
 										Edytuj
 									</Button>
 								{/snippet}
-								<CollectionCover kind={wish.kind} url={wish.cover_url} />
+								<CollectionCover
+									kind={wish.kind}
+									name={wish.kind === 'book' ? displayName(wish) : undefined}
+									url={wish.cover_url}
+								/>
 								{#snippet footer()}
 									{#if allegroURL}
 										<Button

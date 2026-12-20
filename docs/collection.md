@@ -360,6 +360,9 @@ Moved from `CLAUDE.md`, whose conventions still apply.
   is mounted: a phone always gets the shelf, never the hidden table, and a
   shelf back from the table (a phone turned sideways and back) returns to
   the tile that was at the top when the reader last scrolled.
+- When a book has no artwork or the image fails to load, its title
+  appears on a locally drawn jacket. The title determines its color.
+  The jacket is never saved as a photo or URL.
 - "Zmień okładkę" shrinks the chosen photo in the browser before upload
   (`shrinkPhoto` in `src/lib/edition-cover.ts`): `createImageBitmap` turns
   it upright from its EXIF orientation, a canvas at most 1600 px on the

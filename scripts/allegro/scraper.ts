@@ -80,7 +80,7 @@ function extract({ html, movie }: { html?: string; movie: boolean }) {
 	return [...offers.values()];
 }
 
-export async function search(page: Page, query: string, movie = false) {
+export async function search(page: Page, query: string, movie = false, requireLogin = false) {
 	const url = allegroListingURL(query, movie);
 	url.searchParams.set('order', 'p');
 	const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 15000 });
@@ -99,6 +99,9 @@ export async function search(page: Page, query: string, movie = false) {
 		if (!(error instanceof errors.TimeoutError)) throw error;
 	}
 	if (await page.locator(challenge).count()) throw new Refusal(403);
+	if (requireLogin && !(await page.getByText(/^Wyloguj się$/i).count())) {
+		throw new Error('Cannot confirm Allegro login. Run npm run allegro -- --login');
+	}
 	// Chromium guesses a legacy encoding when a UTF-8 response omits its charset.
 	if (await page.evaluate(() => document.characterSet !== 'UTF-8')) {
 		const html = new TextDecoder('utf-8', { fatal: true }).decode(await response.body());

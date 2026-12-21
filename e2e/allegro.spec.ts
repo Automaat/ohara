@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { scrape, search } from '../scripts/allegro/scraper';
+import { signedInSession } from '../scripts/allegro/session';
 import { wishlistQueries, wishlistSearches } from '../scripts/allegro/wishlist';
 
 function card(href: string, extra = '') {
@@ -11,6 +12,39 @@ function card(href: string, extra = '') {
 		<span>1 110,00 zł z dostawą</span>
 	</article>`;
 }
+
+test('uses the same signed-in tab and stops when the login disappears', async ({ page }) => {
+	const session = signedInSession(page.context());
+	const queries: string[] = [];
+	await page.route('**/*', (route) => {
+		const query = new URL(route.request().url()).searchParams.get('string') ?? '';
+		queries.push(query);
+		const account = query === 'expired' ? 'Zaloguj się' : 'Wyloguj się';
+		return route.fulfill({
+			contentType: 'text/html; charset=utf-8',
+			body: `<button>${account}</button>${card('/oferta/123')}`
+		});
+	});
+	await expect(session.find({ query: 'first', movie: false })).resolves.toHaveLength(1);
+	await page.evaluate(() => sessionStorage.setItem('test', 'same tab'));
+	await expect(session.find({ query: 'second', movie: false })).resolves.toHaveLength(1);
+	expect(await page.evaluate(() => sessionStorage.getItem('test'))).toBe('same tab');
+	await expect(session.find({ query: 'expired', movie: false })).rejects.toThrow(
+		'Cannot confirm Allegro login'
+	);
+	expect(queries).toEqual(['first', 'second', 'expired']);
+});
+
+test('a signed-in search reports a refusal without a guest retry', async ({ page }) => {
+	const session = signedInSession(page.context());
+	let requests = 0;
+	await page.route('**/*', (route) => {
+		requests++;
+		return route.fulfill({ status: 403, body: 'blocked' });
+	});
+	await expect(session.find({ query: 'DVD', movie: false })).rejects.toMatchObject({ status: 403 });
+	expect(requests).toBe(1);
+});
 
 test('movie wishes require a confirmed Polish subtitle filter, even without a format', async ({
 	page

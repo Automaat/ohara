@@ -12,6 +12,20 @@ The standalone Playwright command reads the first results page, ordered by
 price. It uses the project's Node and Playwright versions. Run `npm ci`
 and `npx playwright install chromium` once.
 
+On macOS, run `npm run allegro -- --login` to open Microsoft Edge with
+Ohara's dedicated local profile in
+`~/Library/Application Support/Ohara/AllegroEdge`. Sign in to Allegro and
+close the tab. Keep this profile out of source control and backups shared
+with other users. Only one process can open it at a time.
+
+Live searches automatically use that profile when present. A batch uses
+one visible Edge tab. Each result page must contain the Polish sign-out
+control. If the session expires, use `--login` again. A refusal (403, 429
+or a CAPTCHA) stops the run, even while signed in. The command reports
+the failed search number on stderr. It never retries with a guest session.
+Without that profile, searches use headless Chromium. Saved HTML always
+uses an isolated offline context.
+
 ```sh
 npm run --silent allegro -- --movie "Pulp Fiction Blu-ray"
 npm run --silent allegro -- --wishlist ohara-2026-12-20.json

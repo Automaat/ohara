@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { scrape } from './scraper.ts';
 import { login, openSession } from './session.ts';
-import { wishlistSearches } from './wishlist.ts';
+import { pacedSearches, wishlistSearches } from './wishlist.ts';
 
 const args = process.argv.slice(2);
 const movie = args[0] === '--movie';
@@ -38,8 +37,7 @@ async function run() {
 		if (args[0] === '--wishlist') {
 			const queries = wishlistSearches(JSON.parse(await readFile(args[1], 'utf8')));
 			// Stop the batch at the first refusal, before sending another title.
-			for await (const [index, input] of queries.entries()) {
-				if (index) await delay(5000);
+			for await (const [index, input] of pacedSearches(queries)) {
 				const offers = await session.find(input).catch((error: unknown) => {
 					console.error(`Stopped at wishlist search ${index + 1} of ${queries.length}.`);
 					throw error;

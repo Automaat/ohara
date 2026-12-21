@@ -34,9 +34,11 @@ npm run --silent allegro -- --movie --html results.html
 
 The wishlist input is the JSON download from Kolekcja → Eksportuj kolekcję.
 The scraper sends only distinct search phrases for wished physical copies
-and audiobooks to Allegro, five seconds apart. Each successful query prints
-one JSON line with the query and its offers. A failure stops the batch with
-a nonzero exit code. Earlier lines remain usable.
+and audiobooks to Allegro. The first search starts immediately. Before
+each subsequent search the command picks a fresh delay of 60 to 90 seconds
+and prints it to stderr. Each successful query prints one JSON line with
+the query and its offers. A failure stops the batch with a nonzero exit
+code. Earlier lines remain usable.
 
 Every movie wish uses the Filmy category and requires the checked
 “Język napisów: polski” filter. The general listing ignores the same

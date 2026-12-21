@@ -20,3 +20,12 @@ export function wishlistQueries(titles: ExportTitle[]) {
 	}
 	return [...queries];
 }
+
+export function wishlistSearches(titles: ExportTitle[]) {
+	return [true, false].flatMap((movie) =>
+		wishlistQueries(titles.filter((title) => (title.kind === 'movie') === movie)).map((query) => ({
+			query,
+			movie
+		}))
+	);
+}

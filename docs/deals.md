@@ -13,9 +13,9 @@ price. It uses the project's Node and Playwright versions. Run `npm ci`
 and `npx playwright install chromium` once.
 
 ```sh
-npm run --silent allegro -- "Pulp Fiction Blu-ray"
+npm run --silent allegro -- --movie "Pulp Fiction Blu-ray"
 npm run --silent allegro -- --wishlist ohara-2026-12-20.json
-npm run --silent allegro -- --html results.html
+npm run --silent allegro -- --movie --html results.html
 ```
 
 The wishlist input is the JSON download from Kolekcja → Eksportuj kolekcję.
@@ -23,6 +23,12 @@ The scraper sends only distinct search phrases for wished physical copies
 and audiobooks to Allegro, five seconds apart. Each successful query prints
 one JSON line with the query and its offers. A failure stops the batch with
 a nonzero exit code. Earlier lines remain usable.
+
+Every movie wish uses the Filmy category and requires the checked
+“Język napisów: polski” filter. The general listing ignores the same
+query parameter. A missing filter stops the search, even if a title
+mentions a Polish voiceover. For a single phrase or saved page, pass
+`--movie` to apply the same check. Omit it for other media.
 
 Allegro can refuse Chromium with HTTP 403. To read results offline, save
 the rendered results page in a browser as HTML and pass it to `--html`.
@@ -559,6 +565,6 @@ not write to the collection, send Telegram alerts or run on a schedule.
   `/copies/<id>`. A failed answer keeps the last list with a retry; with
   no wish the section is left out and the page's "Lista życzeń jest
   pusta" stands.
-- "Szukaj na Allegro" opens a new tab on click with the wish's title and,
+- "Szukaj na Allegro" requires Polish subtitles for movies. It opens a new tab on click with the wish's title and,
   where available, its TV season, album artist and format. Rendering the
   wishlist makes no request to Allegro.

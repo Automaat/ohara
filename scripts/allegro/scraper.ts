@@ -1,4 +1,5 @@
 import { errors, type Browser, type Page } from 'playwright';
+import { allegroListingURL } from '../../src/lib/allegro.ts';
 
 export class Refusal extends Error {
 	status: number;
@@ -9,9 +10,17 @@ export class Refusal extends Error {
 }
 
 // Runs in the page. Saved HTML is parsed in an inert document.
-export function extract(html?: string) {
+function extract({ html, movie }: { html?: string; movie: boolean }) {
 	const root = html === undefined ? document : new DOMParser().parseFromString(html, 'text/html');
 	const text = (node: Element | null) => node?.textContent?.replace(/\s+/gu, ' ').trim() ?? '';
+	if (
+		movie &&
+		![...root.querySelectorAll<HTMLInputElement>('input[type=checkbox]:checked')].some((input) =>
+			[...(input.labels ?? [])].some((label) => /^język napisów\s*:\s*polski$/iu.test(text(label)))
+		)
+	) {
+		throw new Error('Allegro did not confirm the Polish subtitle filter');
+	}
 	const offers = new Map<
 		string,
 		{
@@ -71,9 +80,8 @@ export function extract(html?: string) {
 	return [...offers.values()];
 }
 
-export async function search(page: Page, query: string) {
-	const url = new URL('https://allegro.pl/listing');
-	url.searchParams.set('string', query);
+export async function search(page: Page, query: string, movie = false) {
+	const url = allegroListingURL(query, movie);
 	url.searchParams.set('order', 'p');
 	const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 15000 });
 	if (!response) throw new Error('Missing Allegro response');
@@ -94,20 +102,23 @@ export async function search(page: Page, query: string) {
 	// Chromium guesses a legacy encoding when a UTF-8 response omits its charset.
 	if (await page.evaluate(() => document.characterSet !== 'UTF-8')) {
 		const html = new TextDecoder('utf-8', { fatal: true }).decode(await response.body());
-		return page.evaluate(extract, html);
+		return page.evaluate(extract, { html, movie });
 	}
-	return page.evaluate(extract, undefined);
+	return page.evaluate(extract, { movie });
 }
 
-export async function scrape(browser: Browser, input: { query: string } | { html: string }) {
+export async function scrape(
+	browser: Browser,
+	input: ({ query: string } | { html: string }) & { movie?: boolean }
+) {
 	const context = await browser.newContext({ locale: 'pl-PL', serviceWorkers: 'block' });
 	try {
 		const page = await context.newPage();
 		if ('html' in input) {
 			await context.setOffline(true);
-			return await page.evaluate(extract, input.html);
+			return await page.evaluate(extract, { html: input.html, movie: !!input.movie });
 		}
-		return await search(page, input.query);
+		return await search(page, input.query, input.movie);
 	} finally {
 		await context.close();
 	}

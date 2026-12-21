@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { scrape, search } from '../scripts/allegro/scraper';
-import { wishlistQueries } from '../scripts/allegro/wishlist';
+import { wishlistQueries, wishlistSearches } from '../scripts/allegro/wishlist';
 
 function card(href: string, extra = '') {
 	return `<article>
@@ -11,6 +11,55 @@ function card(href: string, extra = '') {
 		<span>1 110,00 zł z dostawą</span>
 	</article>`;
 }
+
+test('movie wishes require a confirmed Polish subtitle filter, even without a format', async ({
+	page
+}) => {
+	const editions = [{ format: null, copies: [{ status: 'wishlist' as const }] }];
+	const searches = wishlistSearches([
+		{ kind: 'movie', name: 'Solaris', authors: [], editions },
+		{ kind: 'book', name: 'Solaris', authors: [], editions }
+	]);
+	expect(searches).toEqual([
+		{ query: 'Solaris', movie: true },
+		{ query: 'Solaris', movie: false }
+	]);
+	const label =
+		'<input id="sub" type="checkbox" checked><label for="sub"><span>Język napisów: </span>polski</label>';
+	await page.route('**/*', (route) =>
+		route.fulfill({
+			contentType: 'text/html; charset=utf-8',
+			body: label + card('/oferta/13')
+		})
+	);
+	await expect(search(page, 'Solaris', true)).resolves.toMatchObject([{ id: '13' }]);
+	const url = new URL(page.url());
+	expect(url.pathname).toBe('/kategoria/filmy');
+	expect(url.searchParams.get('jezyk-napisow')).toBe('polski');
+});
+
+test('a Polish voiceover, another subtitle language or an unchecked filter cannot qualify a film', async ({
+	browser
+}) => {
+	const label =
+		'<input id="sub" type="checkbox" checked><label for="sub">Język napisów: polski</label>';
+	const html = card('/oferta/42', '<p>LEKTOR PL</p>');
+	await expect(scrape(browser, { movie: true, html: label + html })).resolves.toMatchObject([
+		{ id: '42' }
+	]);
+	await Promise.all(
+		[
+			'',
+			label.replace('napisów', 'lektora'),
+			label.replace('polski', 'angielski'),
+			label.replace(' checked', '')
+		].map(async (filter) => {
+			await expect(scrape(browser, { movie: true, html: filter + html })).rejects.toThrow(
+				'Polish subtitle filter'
+			);
+		})
+	);
+});
 
 test('reads one fixed price per offer and keeps the query intact', async ({ page }) => {
 	const requests: string[] = [];

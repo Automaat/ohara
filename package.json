@@ -7,6 +7,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
+		"allegro": "node scripts/allegro/cli.ts",
 		"dev": "vite dev",
 		"build": "vite build",
 		"postbuild": "node scripts/check-csp.mjs",

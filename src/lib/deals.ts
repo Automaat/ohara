@@ -1,3 +1,4 @@
+import { allegroListingURL } from './allegro';
 import {
 	formatLabels,
 	formatPLN,
@@ -412,7 +413,8 @@ export function lastRunSummary(result: DealsRunResult | null): string | null {
 export const wishesPath = '/api/collection?status=wishlist';
 
 export function allegroSearchURL(
-	wish: Pick<CollectionItem, 'name' | 'kind' | 'season' | 'format' | 'authors'>
+	wish: Pick<CollectionItem, 'name' | 'kind' | 'season' | 'format' | 'authors'>,
+	options?: { polishMovieSubtitles: boolean }
 ): string | null {
 	const title = wish.name.trim();
 	if (!title) return null;
@@ -420,7 +422,7 @@ export function allegroSearchURL(
 	const artist = wish.kind === 'music' ? wish.authors?.join(' ') : null;
 	const format = wish.format ? formatLabels[wish.format] : null;
 	const phrase = [title, season, artist, format].filter(Boolean).join(' ');
-	return `https://allegro.pl/listing?${new URLSearchParams({ string: phrase })}`;
+	return allegroListingURL(phrase, wish.kind === 'movie' && !!options?.polishMovieSubtitles).href;
 }
 
 /**

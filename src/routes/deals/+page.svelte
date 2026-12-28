@@ -481,7 +481,7 @@
 			{:else}
 				<ul class="wishes" aria-label="Lista życzeń">
 					{#each wishes as wish (wish.copy_id)}
-						{@const allegroURL = allegroSearchURL(wish)}
+						{@const allegroURL = allegroSearchURL(wish, { polishMovieSubtitles: true })}
 						<li>
 							<Card
 								title={displayName(wish)}

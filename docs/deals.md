@@ -6,6 +6,56 @@ alerts, dismissals, Telegram, pacing or canaries. Outside-source metrics and
 
 Moved from `CLAUDE.md`, whose conventions still apply.
 
+## Local Allegro scraper
+
+The standalone Playwright command reads the first results page, ordered by
+price. It uses the project's Node and Playwright versions. Run `npm ci`
+and `npx playwright install chromium` once.
+
+On macOS, run `npm run allegro -- --login` to open Microsoft Edge with
+Ohara's dedicated local profile in
+`~/Library/Application Support/Ohara/AllegroEdge`. Sign in to Allegro and
+close the tab. Keep this profile out of source control and backups shared
+with other users. Only one process can open it at a time.
+
+Live searches automatically use that profile when present. A batch uses
+one visible Edge tab. Each result page must contain the Polish sign-out
+control. If the session expires, use `--login` again. A refusal (403, 429
+or a CAPTCHA) stops the run, even while signed in. The command reports
+the failed search number on stderr. It never retries with a guest session.
+Without that profile, searches use headless Chromium. Saved HTML always
+uses an isolated offline context.
+
+```sh
+npm run --silent allegro -- --movie "Pulp Fiction Blu-ray"
+npm run --silent allegro -- --wishlist ohara-2026-12-20.json
+npm run --silent allegro -- --movie --html results.html
+```
+
+The wishlist input is the JSON download from Kolekcja → Eksportuj kolekcję.
+The scraper sends only distinct search phrases for wished physical copies
+and audiobooks to Allegro. The first search starts immediately. Before
+each subsequent search the command picks a fresh delay of 60 to 90 seconds
+and prints it to stderr. Each successful query prints one JSON line with
+the query and its offers. A failure stops the batch with a nonzero exit
+code. Earlier lines remain usable.
+
+Every movie wish uses the Filmy category and requires the checked
+“Język napisów: polski” filter. The general listing ignores the same
+query parameter. A missing filter stops the search, even if a title
+mentions a Polish voiceover. For a single phrase or saved page, pass
+`--movie` to apply the same check. Omit it for other media.
+
+Allegro can refuse Chromium with HTTP 403. To read results offline, save
+the rendered results page in a browser as HTML and pass it to `--html`.
+This mode uses an offline browser context and parses the file without
+executing its scripts. A single query or HTML file prints a JSON array.
+Each item has an offer ID, canonical link, title, price in grosze without
+delivery, and condition (`new`, `used`, or null). Auctions are skipped.
+Grouped products contribute only the offer linked by the visible card.
+Results are candidates and can include other editions. The command does
+not write to the collection, send Telegram alerts or run on a schedule.
+
 ## Backend
 
 - The hunter never searches for an ebook wish (format `ebook`): it is
@@ -531,6 +581,6 @@ Moved from `CLAUDE.md`, whose conventions still apply.
   `/copies/<id>`. A failed answer keeps the last list with a retry; with
   no wish the section is left out and the page's "Lista życzeń jest
   pusta" stands.
-- "Szukaj na Allegro" opens a new tab on click with the wish's title and,
+- "Szukaj na Allegro" requires Polish subtitles for movies. It opens a new tab on click with the wish's title and,
   where available, its TV season, album artist and format. Rendering the
   wishlist makes no request to Allegro.
